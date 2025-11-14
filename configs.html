@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CONFIG BY FIERXE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: #050505;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, "SF Pro Text",
+        "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      cursor: default;
+      position: relative;
+    }
+
+    body::before {
+      content: "FIERXE";
+      position: fixed;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(6rem, 11vw, 10rem);
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.06);
+      text-shadow:
+        0 0 40px rgba(255, 255, 255, 0.4),
+        0 0 120px rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.18em;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 0;
+    }
+
+    .glass-card-main {
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(224, 224, 224, 0.18);
+      background-color: rgba(12, 12, 14, 0.3);
+      box-shadow: 0 4px 26px 0 rgba(0, 0, 0, 0.8);
+    }
+
+    .config-card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 10px;
+      border: 1px solid rgba(220, 220, 220, 0.25);
+      background-color: rgba(20, 20, 24, 0.3);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.7);
+      transition:
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.2s ease;
+    }
+
+    .config-card:hover {
+      box-shadow:
+        0 0 26px rgba(255, 255, 255, 0.4),
+        0 0 60px rgba(200, 200, 200, 0.35);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .hover-glow {
+      transition: text-shadow 0.18s ease, color 0.18s ease;
+    }
+
+    .hover-glow:hover {
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.8),
+        0 0 18px rgba(255, 255, 255, 0.6);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #111111;          /* keep black text */
+      border-radius: 999px;
+      padding: 0.6rem 1.6rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.18);
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #f5f5f5;     /* lighter but still white-ish */
+      color: #111111;          /* text stays black */
+      box-shadow: 0 6px 24px rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      display: none;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Splash screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      backdrop-filter: blur(16px);
+      background-color: rgba(10, 10, 10, 0.96);
+      transition: opacity 1.4s ease-in-out;
+      opacity: 1;
+      overflow: hidden;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash-text-container {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      font-weight: 900;
+      text-shadow:
+        0 0 32px rgba(255, 255, 255, 1),
+        0 0 90px rgba(255, 255, 255, 0.98),
+        0 0 160px rgba(255, 255, 255, 0.95);
+      color: #ffffff;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .splash-letter {
+      opacity: 0;
+      transform: translateY(20px);
+      filter: blur(10px);
+      display: inline-block;
+      transition:
+        opacity 0.6s ease-out,
+        transform 0.6s ease-out,
+        filter 0.6s ease-out;
+    }
+
+    .splash-letter.animate-in {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        text-shadow:
+          0 0 24px rgba(255, 255, 255, 1),
+          0 0 80px rgba(255, 255, 255, 0.95);
+      }
+      50% {
+        text-shadow:
+          0 0 48px rgba(255, 255, 255, 1),
+          0 0 170px rgba(255, 255, 255, 0.97);
+      }
+      100% {
+        text-shadow:
+          0 0 24px rgba(255, 255, 255, 1),
+          0 0 80px rgba(255, 255, 255, 0.95);
+      }
+    }
+
+    #splash-text-container.splash-glow {
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(180, 180, 180, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+
+<body class="bg-black text-gray-100 relative">
+
+  <!-- Splash: "by FIERXE" -->
+  <div id="splash-screen">
+    <h1 id="splash-text-container">
+      <span class="splash-letter">b</span>
+      <span class="splash-letter">y</span>
+      <span class="splash-letter">&nbsp;</span>
+      <span class="splash-letter">F</span>
+      <span class="splash-letter">I</span>
+      <span class="splash-letter">E</span>
+      <span class="splash-letter">R</span>
+      <span class="splash-letter">X</span>
+      <span class="splash-letter">E</span>
+    </h1>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">REFRESHED</div>
+
+  <!-- MAIN CONTENT -->
+  <main id="main" class="relative z-10 pt-20 pb-10">
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-card-main rounded-[6px] px-5 sm:px-7 py-6 sm:py-7 shadow-2xl">
+
+        <!-- Branding heading CONFIGS BY FIERXE -->
+        <div class="mb-4">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-[0.18em] uppercase text-gray-100 hover-glow">
+            CONFIGS BY FIERXE
+          </h1>
+          <p class="text-xs text-gray-500 mt-1 hover-glow">
+            BGMI version-specific configs with Graphics, Mods & Skins.
+          </p>
+        </div>
+
+        <!-- Filters row -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+          <div class="flex flex-col gap-1 w-full sm:w-auto">
+            <label for="version-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
+              Game Version
+            </label>
+            <div class="relative">
+              <select
+                id="version-select"
+                class="w-full sm:w-44 bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                       text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
+              >
+                <option value="" disabled selected>Select version</option>
+                <option value="4.0">4.0</option>
+                <option value="4.1">4.1</option>
+              </select>
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">
+                ▾
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1 w-full sm:w-auto">
+            <label for="category-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
+              Category
+            </label>
+            <div class="relative">
+              <select
+                id="category-select"
+                class="w-full sm:w-44 bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                       text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
+              >
+                <option value="all" selected>All categories</option>
+                <option value="Graphics">Graphics</option>
+                <option value="Mods">Mods</option>
+                <option value="Skins">Skins</option>
+              </select>
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">
+                ▾
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1 w-full sm:w-auto">
+            <label for="arch-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
+              Architecture
+            </label>
+            <div class="relative">
+              <select
+                id="arch-select"
+                class="w-full sm:w-44 bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                       text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
+              >
+                <option value="all" selected>All architectures</option>
+                <option value="32">32-bit</option>
+                <option value="64">64-bit</option>
+              </select>
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">
+                ▾
+              </span>
+            </div>
+          </div>
+
+          <button id="refresh-btn" class="btn-primary mt-1 sm:mt-5 hover-glow">
+            Refresh
+          </button>
+        </div>
+
+        <!-- Info -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-xs sm:text-[13px]">
+          <div
+            id="info-message"
+            class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-200 hover-glow"
+          >
+            Select game version to view available config files.
+          </div>
+          <div class="text-gray-500 hover-glow">
+            32-bit & 64-bit builds are separated for better stability.
+          </div>
+        </div>
+
+        <!-- Config cards grid -->
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"
+          id="file-grid"
+        ></div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-8 mb-2 text-center text-xs text-gray-500">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-2">
+          <a
+            href="https://t.me/FIERXEFR"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover-glow"
+          >
+            Telegram: @FIERXEFR
+          </a>
+          <span class="hidden sm:inline text-gray-600">•</span>
+          <a
+            href="https://instagram.com/_1xzr"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover-glow"
+          >
+            Instagram: @_1xzr
+          </a>
+        </div>
+        <div class="hover-glow">
+          © <span id="year"></span> CONFIG BY FIERXE. All rights reserved.
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    /* BGMI config logic */
+    const CONFIGS = [
+      {
+        id: 1,
+        version: "4.1",
+        category: "Graphics",
+        arch: "64",
+        name: "4.1 UHD 90FPS",
+        desc: "Ultra HD graphics with stable 90 FPS for high-end 64-bit devices.",
+        link: "#"
+      },
+      {
+        id: 2,
+        version: "4.1",
+        category: "Graphics",
+        arch: "32",
+        name: "4.1 Smooth 60FPS",
+        desc: "Optimized smooth config for low-end 32-bit phones, reduced lag.",
+        link: "#"
+      },
+      {
+        id: 3,
+        version: "4.1",
+        category: "Mods",
+        arch: "64",
+        name: "4.1 Recoil Mod Lite",
+        desc: "Light mod preset tuned for legit-like recoil behaviour.",
+        link: "#"
+      },
+      {
+        id: 4,
+        version: "4.1",
+        category: "Skins",
+        arch: "64",
+        name: "4.1 Minimal Skins Pack",
+        desc: "Only essential skins to keep size light and clean.",
+        link: "#"
+      },
+      {
+        id: 5,
+        version: "4.1",
+        category: "Mods",
+        arch: "32",
+        name: "4.1 Balanced Mods Pack",
+        desc: "Balanced mod pack for 32-bit devices with safe settings.",
+        link: "#"
+      }
+    ];
+
+    const versionSelect = document.getElementById("version-select");
+    const categorySelect = document.getElementById("category-select");
+    const archSelect = document.getElementById("arch-select");
+    const infoMessage = document.getElementById("info-message");
+    const fileGrid = document.getElementById("file-grid");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const toast = document.getElementById("toast");
+
+    function renderFiles() {
+      const version = versionSelect.value;
+      const category = categorySelect.value;
+      const arch = archSelect.value;
+
+      if (!version) {
+        infoMessage.textContent =
+          "Select game version to view available config files.";
+        infoMessage.classList.remove("bg-red-900/40", "border-red-500/60");
+        infoMessage.classList.add("bg-white/5", "border-white/10");
+        fileGrid.innerHTML = "";
+        return;
+      }
+
+      if (version === "4.0") {
+        infoMessage.textContent =
+          "No files or configs found for v4.0 yet. Check back soon.";
+        infoMessage.classList.remove("bg-white/5", "border-white/10");
+        infoMessage.classList.add("bg-red-900/40", "border-red-500/60");
+        fileGrid.innerHTML = "";
+        return;
+      }
+
+      let filtered = CONFIGS.filter((c) => c.version === version);
+      if (category !== "all") filtered = filtered.filter((c) => c.category === category);
+      if (arch !== "all") filtered = filtered.filter((c) => c.arch === arch);
+
+      if (filtered.length === 0) {
+        infoMessage.textContent =
+          "No configs match your selected filters. Try changing category/architecture.";
+        infoMessage.classList.remove("bg-white/5", "border-white/10");
+        infoMessage.classList.add("bg-red-900/40", "border-red-500/60");
+        fileGrid.innerHTML = "";
+        return;
+      }
+
+      infoMessage.textContent = `Showing ${filtered.length} config${
+        filtered.length > 1 ? "s" : ""
+      } for v${version}.`;
+      infoMessage.classList.remove("bg-red-900/40", "border-red-500/60");
+      infoMessage.classList.add("bg-white/5", "border-white/10");
+
+      fileGrid.innerHTML = "";
+      filtered.forEach((cfg) => {
+        const card = document.createElement("article");
+        card.className = "config-card p-3 text-left flex flex-col gap-2";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-gray-100 hover-glow">${cfg.name}</h3>
+            <span class="text-[10px] uppercase tracking-[0.16em] px-2 py-0.5 rounded-full bg-white/10 border border-white/25 text-gray-100 hover-glow">
+              ${cfg.category}
+            </span>
+          </div>
+          <div class="text-[11px] text-gray-400 flex gap-3">
+            <span class="hover-glow">v${cfg.version}</span>
+            <span class="hover-glow">${cfg.arch}-bit</span>
+          </div>
+          <p class="text-[12px] text-gray-300 leading-snug hover-glow">
+            ${cfg.desc}
+          </p>
+          <div class="mt-2 flex justify-end">
+            <a href="${cfg.link}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-semibold bg.white text-black hover:bg-gray-100 transition hover-glow"
+               style="background:#ffffff;">
+              Get Config
+            </a>
+          </div>
+        `;
+        fileGrid.appendChild(card);
+      });
+    }
+
+    versionSelect.addEventListener("change", renderFiles);
+    categorySelect.addEventListener("change", renderFiles);
+    archSelect.addEventListener("change", renderFiles);
+
+    // Refresh button: show toast then reload configs
+    refreshBtn.addEventListener("click", () => {
+      toast.style.display = "inline-flex";
+      toast.textContent = "REFRESHED";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 1500);
+      renderFiles();
+    });
+
+    /* Splash screen animation */
+    const splashScreen = document.getElementById("splash-screen");
+    const splashLetters = document.querySelectorAll(".splash-letter");
+    const splashTextContainer = document.getElementById("splash-text-container");
+
+    function handleSplashScreen() {
+      splashLetters.forEach((letter, index) => {
+        setTimeout(() => {
+          letter.classList.add("animate-in");
+        }, index * 90);
+      });
+
+      const totalDuration = splashLetters.length * 90;
+
+      setTimeout(() => {
+        splashTextContainer.classList.add("splash-glow");
+      }, totalDuration + 400);
+
+      setTimeout(() => {
+        splashScreen.classList.add("hidden");
+      }, totalDuration + 2600);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      handleSplashScreen();
+    });
+  </script>
+</body>
+</html>
