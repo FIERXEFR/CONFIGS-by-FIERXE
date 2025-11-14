@@ -89,9 +89,10 @@
       color: #ffffff;
     }
 
-    .btn-primary {
+    .btn-primary,
+    .btn-secondary {
       background: #ffffff;
-      color: #111111;          /* keep black text */
+      color: #111111;
       border-radius: 999px;
       padding: 0.6rem 1.6rem;
       font-weight: 700;
@@ -99,16 +100,21 @@
       box-shadow: 0 4px 18px rgba(255, 255, 255, 0.18);
       transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
       cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .btn-primary:hover {
-      background: #f5f5f5;     /* lighter but still white-ish */
-      color: #111111;          /* text stays black */
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      background: #f5f5f5;
+      color: #111111; /* stays black */
       box-shadow: 0 6px 24px rgba(255, 255, 255, 0.26);
       transform: translateY(-1px);
     }
 
-    /* Toast */
     #toast {
       position: fixed;
       bottom: 18px;
@@ -236,7 +242,7 @@
     <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="glass-card-main rounded-[6px] px-5 sm:px-7 py-6 sm:py-7 shadow-2xl">
 
-        <!-- Branding heading CONFIGS BY FIERXE -->
+        <!-- Branding -->
         <div class="mb-4">
           <h1 class="text-lg sm:text-xl font-semibold tracking-[0.18em] uppercase text-gray-100 hover-glow">
             CONFIGS BY FIERXE
@@ -246,7 +252,7 @@
           </p>
         </div>
 
-        <!-- Filters row -->
+        <!-- Filters -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div class="flex flex-col gap-1 w-full sm:w-auto">
             <label for="version-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
@@ -327,7 +333,7 @@
           </div>
         </div>
 
-        <!-- Config cards grid -->
+        <!-- Config cards -->
         <div
           class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"
           id="file-grid"
@@ -365,7 +371,6 @@
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    /* BGMI config logic */
     const CONFIGS = [
       {
         id: 1,
@@ -485,8 +490,7 @@
           </p>
           <div class="mt-2 flex justify-end">
             <a href="${cfg.link}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-semibold bg.white text-black hover:bg-gray-100 transition hover-glow"
-               style="background:#ffffff;">
+               class="btn-secondary hover-glow">
               Get Config
             </a>
           </div>
@@ -499,7 +503,6 @@
     categorySelect.addEventListener("change", renderFiles);
     archSelect.addEventListener("change", renderFiles);
 
-    // Refresh button: show toast then reload configs
     refreshBtn.addEventListener("click", () => {
       toast.style.display = "inline-flex";
       toast.textContent = "REFRESHED";
