@@ -110,9 +110,34 @@
     .btn-primary:hover,
     .btn-secondary:hover {
       background: #f5f5f5;
-      color: #111111; /* stays black */
+      color: #111111;
       box-shadow: 0 6px 24px rgba(255, 255, 255, 0.26);
       transform: translateY(-1px);
+    }
+
+    /* Availability pills */
+    .avail-pill {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-width: 1px;
+      border-style: solid;
+    }
+
+    .avail-yes {
+      color: #a7ffce;
+      border-color: rgba(120, 255, 180, 0.7);
+      background: radial-gradient(circle at top, rgba(40, 150, 90, 0.45), rgba(10, 10, 10, 0.9));
+      box-shadow: 0 0 12px rgba(110, 255, 180, 0.5);
+    }
+
+    .avail-no {
+      color: #ffb3b3;
+      border-color: rgba(255, 90, 90, 0.7);
+      background: radial-gradient(circle at top, rgba(150, 30, 30, 0.45), rgba(10, 10, 10, 0.9));
+      box-shadow: 0 0 12px rgba(255, 100, 100, 0.5);
     }
 
     #toast {
@@ -133,7 +158,7 @@
       -webkit-backdrop-filter: blur(12px);
     }
 
-    /* Splash screen */
+    /* Splash screen (unchanged) */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -253,15 +278,15 @@
         </div>
 
         <!-- Filters -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
-          <div class="flex flex-col gap-1 w-full sm:w-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-5 items-end">
+          <div class="flex flex-col gap-1">
             <label for="version-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
               Game Version
             </label>
             <div class="relative">
               <select
                 id="version-select"
-                class="w-full sm:w-44 bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                class="w-full bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
                        text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
               >
                 <option value="" disabled selected>Select version</option>
@@ -274,14 +299,14 @@
             </div>
           </div>
 
-          <div class="flex flex-col gap-1 w-full sm:w-auto">
+          <div class="flex flex-col gap-1">
             <label for="category-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
               Category
             </label>
             <div class="relative">
               <select
                 id="category-select"
-                class="w-full sm:w-44 bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                class="w-full bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
                        text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
               >
                 <option value="all" selected>All categories</option>
@@ -295,14 +320,14 @@
             </div>
           </div>
 
-          <div class="flex flex-col gap-1 w-full sm:w-auto">
+          <div class="flex flex-col gap-1">
             <label for="arch-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
               Architecture
             </label>
             <div class="relative">
               <select
                 id="arch-select"
-                class="w-full sm:w-44 bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                class="w-full bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
                        text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
               >
                 <option value="all" selected>All architectures</option>
@@ -315,12 +340,26 @@
             </div>
           </div>
 
-          <button id="refresh-btn" class="btn-primary mt-1 sm:mt-5 hover-glow">
-            Refresh
-          </button>
+          <div class="flex flex-col gap-1">
+            <label for="avail-select" class="text-[11px] tracking-[0.16em] uppercase text-gray-400 hover-glow">
+              Availability
+            </label>
+            <div class="relative">
+              <select
+                id="avail-select"
+                class="w-full bg-black/60 border border-gray-600/60 rounded-md px-3 py-2 text-sm
+                       text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-200 focus:border-gray-200"
+              >
+                <option value="all" selected>All files</option>
+                <option value="available">Available only</option>
+              </select>
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">
+                ▾
+              </span>
+            </div>
+          </div>
         </div>
 
-        <!-- Info -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 text-xs sm:text-[13px]">
           <div
             id="info-message"
@@ -329,11 +368,10 @@
             Select game version to view available config files.
           </div>
           <div class="text-gray-500 hover-glow">
-            32-bit & 64-bit builds are separated for better stability.
+            ZIP Password for available files: CONFIGBYFIERXE
           </div>
         </div>
 
-        <!-- Config cards -->
         <div
           class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"
           id="file-grid"
@@ -371,15 +409,17 @@
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
+    // availability: only one 4.1 Mods 64-bit is true
     const CONFIGS = [
       {
         id: 1,
         version: "4.1",
         category: "Graphics",
         arch: "64",
-        name: "4.1 UHD 90FPS",
-        desc: "Ultra HD graphics with stable 90 FPS for high-end 64-bit devices.",
-        link: "#"
+        name: "4.1 120FPS UNLOCK",
+        desc: "none",
+        link: "#",
+        available: false
       },
       {
         id: 2,
@@ -387,17 +427,19 @@
         category: "Graphics",
         arch: "32",
         name: "4.1 Smooth 60FPS",
-        desc: "Optimized smooth config for low-end 32-bit phones, reduced lag.",
-        link: "#"
+        desc: "none",
+        link: "#",
+        available: false
       },
       {
         id: 3,
         version: "4.1",
         category: "Mods",
         arch: "64",
-        name: "4.1 Recoil Mod Lite",
-        desc: "Light mod preset tuned for legit-like recoil behaviour.",
-        link: "#"
+        name: "4.1 ANTIRESET MAGIC BULLET FULL BODY HEADSHOT OBB ",
+        desc: "ANTIRESET OBB HARD BULLET TRACK + LESS RECOIL ADAPTIVE + EASY COVER - HIT- KILL | MAIN ACCOUNT -  SAFE ",
+        link: "https://drive.google.com/file/d/1rqmyyeWBuC_pUUq_Qv3mnqf5gCMfN2Aj/view?usp=drivesdk",
+        available: true   // only available file
       },
       {
         id: 4,
@@ -405,8 +447,9 @@
         category: "Skins",
         arch: "64",
         name: "4.1 Minimal Skins Pack",
-        desc: "Only essential skins to keep size light and clean.",
-        link: "#"
+        desc: "none",
+        link: "#",
+        available: false
       },
       {
         id: 5,
@@ -414,14 +457,16 @@
         category: "Mods",
         arch: "32",
         name: "4.1 Balanced Mods Pack",
-        desc: "Balanced mod pack for 32-bit devices with safe settings.",
-        link: "#"
+        desc: "none",
+        link: "#",
+        available: false
       }
     ];
 
     const versionSelect = document.getElementById("version-select");
     const categorySelect = document.getElementById("category-select");
     const archSelect = document.getElementById("arch-select");
+    const availSelect = document.getElementById("avail-select");
     const infoMessage = document.getElementById("info-message");
     const fileGrid = document.getElementById("file-grid");
     const refreshBtn = document.getElementById("refresh-btn");
@@ -431,6 +476,7 @@
       const version = versionSelect.value;
       const category = categorySelect.value;
       const arch = archSelect.value;
+      const availFilter = availSelect.value;
 
       if (!version) {
         infoMessage.textContent =
@@ -453,10 +499,11 @@
       let filtered = CONFIGS.filter((c) => c.version === version);
       if (category !== "all") filtered = filtered.filter((c) => c.category === category);
       if (arch !== "all") filtered = filtered.filter((c) => c.arch === arch);
+      if (availFilter === "available") filtered = filtered.filter((c) => c.available);
 
       if (filtered.length === 0) {
         infoMessage.textContent =
-          "No configs match your selected filters. Try changing category/architecture.";
+          "No configs match your selected filters. Try changing category/architecture/availability.";
         infoMessage.classList.remove("bg-white/5", "border-white/10");
         infoMessage.classList.add("bg-red-900/40", "border-red-500/60");
         fileGrid.innerHTML = "";
@@ -474,6 +521,9 @@
         const card = document.createElement("article");
         card.className = "config-card p-3 text-left flex flex-col gap-2";
 
+        const availClass = cfg.available ? "avail-yes" : "avail-no";
+        const availText = cfg.available ? "Available" : "Not Available";
+
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-semibold text-gray-100 hover-glow">${cfg.name}</h3>
@@ -481,12 +531,18 @@
               ${cfg.category}
             </span>
           </div>
-          <div class="text-[11px] text-gray-400 flex gap-3">
-            <span class="hover-glow">v${cfg.version}</span>
-            <span class="hover-glow">${cfg.arch}-bit</span>
+          <div class="flex items-center justify-between text-[11px] text-gray-400 gap-3">
+            <div class="flex gap-3">
+              <span class="hover-glow">v${cfg.version}</span>
+              <span class="hover-glow">${cfg.arch}-bit</span>
+            </div>
+            <span class="avail-pill ${availClass}">${availText}</span>
           </div>
           <p class="text-[12px] text-gray-300 leading-snug hover-glow">
             ${cfg.desc}
+          </p>
+          <p class="text-[11px] text-gray-400 hover-glow">
+            ZIP Password: <span style="font-weight:600;">CONFIGBYFIERXE</span>
           </p>
           <div class="mt-2 flex justify-end">
             <a href="${cfg.link}" target="_blank" rel="noopener noreferrer"
@@ -502,17 +558,20 @@
     versionSelect.addEventListener("change", renderFiles);
     categorySelect.addEventListener("change", renderFiles);
     archSelect.addEventListener("change", renderFiles);
+    availSelect.addEventListener("change", renderFiles);
 
-    refreshBtn.addEventListener("click", () => {
-      toast.style.display = "inline-flex";
-      toast.textContent = "REFRESHED";
-      setTimeout(() => {
-        toast.style.display = "none";
-      }, 1500);
-      renderFiles();
-    });
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", () => {
+        toast.style.display = "inline-flex";
+        toast.textContent = "REFRESHED";
+        setTimeout(() => {
+          toast.style.display = "none";
+        }, 1500);
+        renderFiles();
+      });
+    }
 
-    /* Splash screen animation */
+    // Splash animation
     const splashScreen = document.getElementById("splash-screen");
     const splashLetters = document.querySelectorAll(".splash-letter");
     const splashTextContainer = document.getElementById("splash-text-container");
